@@ -29,7 +29,9 @@ class AuthController extends Controller
             }
         }
 
-        return back()->withErrors(['email', 'Email atau password salah']);
+        return back()
+            ->withErrors(['email' => 'Email atau password salah'])
+            ->withInput($request->only('email'));
     }
 
     public function showRegister()
@@ -45,7 +47,7 @@ class AuthController extends Controller
                 'no_ktp' => 'required|numeric|unique:users,no_ktp',
                 'no_hp' => 'required|numeric',
                 'email' => 'required|email|unique:users,email',
-                'password' => 'required|min:6'
+                'password' => 'required|min:6|confirmed'
             ]);
 
             $lastPasien = User::where('role', 'pasien')->orderBy('id', 'desc')->first();

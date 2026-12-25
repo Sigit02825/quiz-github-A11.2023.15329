@@ -30,7 +30,8 @@ class JadwalPeriksaController extends Controller
             'id_dokter' => Auth::id(),
             'hari' => $request->hari,
             'jam_mulai' => $request->jam_mulai,
-            'jam_selesai' => $request->jam_selesai
+            'jam_selesai' => $request->jam_selesai,
+            'status' => 'aktif'
         ]);
 
         return redirect()->route('jadwal-periksa.index')
@@ -39,7 +40,7 @@ class JadwalPeriksaController extends Controller
     }
 
     public function edit($id){
-        $jadwalPeriksa = JadwalPeriksa::findOrFail($id);
+        $jadwalPeriksa = $this->findOwnSchedule($id);
         return view('dokter.jadwal-periksa.edit', compact('jadwalPeriksa'));
     }
 
@@ -50,7 +51,7 @@ class JadwalPeriksaController extends Controller
             'jam_selesai' => 'required'
         ]);
 
-        $jadwalPeriksa = JadwalPeriksa::findOrFail($id);
+        $jadwalPeriksa = $this->findOwnSchedule($id);
         $jadwalPeriksa->update([
             'hari' => $request->hari,
             'jam_mulai' => $request->jam_mulai,
@@ -63,11 +64,33 @@ class JadwalPeriksaController extends Controller
     }
 
     public function destroy(string $id){
-        $jadwalPeriksa = JadwalPeriksa::findOrFail($id);
+        $jadwalPeriksa = $this->findOwnSchedule($id);
         $jadwalPeriksa->delete();
 
         return redirect()->route('jadwal-periksa.index')
             ->with('message', 'Berhasil Melakukan Hapus Data')
             ->with('type', 'success');
+    }
+
+    public function toggleStatus($id){
+        $jadwalPeriksa = $this->findOwnSchedule($id);
+        $jadwalPeriksa->update([
+            'status' => $jadwalPeriksa->status === 'aktif' ? 'nonaktif' : 'aktif'
+        ]);
+
+        return redirect()->route('jadwal-periksa.index')
+            ->with('message', 'Status Jadwal Periksa Berhasil di Ubah')
+            ->with('type', 'success');
+    }
+
+    private function findOwnSchedule($id): JadwalPeriksa
+    {
+        $jadwalPeriksa = JadwalPeriksa::findOrFail($id);
+
+        if ($jadwalPeriksa->id_dokter !== Auth::id()) {
+            abort(403);
+        }
+
+        return $jadwalPeriksa;
     }
 }

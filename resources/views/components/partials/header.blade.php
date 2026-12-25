@@ -8,8 +8,8 @@
     {{-- Breadcrumb --}}
     <div class="flex-1">
         <div class="flex items-center gap-2 text-sm">
-            <span class="text-base-content/50">Poliklinik</span>
-            <i data-lucide="chevron-right" class="w-4 h-4 text-base-content/30"></i>
+            <span class="text-slate-600">Poliklinik</span>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i>
             <span class="font-semibold text-base-content">
                 {{ $title ?? 'Dashboard' }}
             </span>
@@ -26,9 +26,9 @@
 
         <div class="text-right hidden sm:block">
             <div class="text-sm font-semibold leading-tight">
-                {{ auth()->user()->name ?? 'Pengguna' }}
+                {{ auth()->user()->nama ?? 'Pengguna' }}
             </div>
-            <div class="text-xs text-base-content/50 leading-tight">
+            <div class="text-xs text-slate-500 leading-tight">
                 {{ auth()->user()->role ?? 'Admin Sistem' }}
             </div>
         </div>
@@ -36,7 +36,7 @@
         <div class="avatar">
             <div class="w-10 h-10 rounded-full bg-primary text-primary-content flex items-center justify-center">
                 <span class="text-sm font-semibold leading-none">
-                    {{ strtoupper(substr(auth()->user()->name ?? 'U', 0, 1)) }}
+                    {{ strtoupper(substr(auth()->user()->nama ?? 'U', 0, 1)) }}
                 </span>
             </div>
         </div>

@@ -35,6 +35,7 @@
                             <th class="px-6 py-4">Hari</th>
                             <th class="px-6 py-4">Jam Mulai</th>
                             <th class="px-6 py-4">Jam Selesai</th>
+                            <th class="px-6 py-4">Status</th>
                             <th class="px-6 py-4 text-right">Aksi</th>
                         </tr>
                     </thead>
@@ -60,8 +61,31 @@
                                 {{ \Carbon\Carbon::parse($jadwalPeriksa->jam_selesai)->format('H:i') }}
                             </td>
 
+                            <td class="px-6 py-4">
+                                @if($jadwalPeriksa->status === 'aktif')
+                                <span class="badge bg-green-100 text-green-700 border border-green-200 rounded-lg px-3 py-1 text-xs font-semibold">
+                                    Aktif
+                                </span>
+                                @else
+                                <span class="badge bg-slate-200 text-slate-600 border border-slate-300 rounded-lg px-3 py-1 text-xs font-semibold">
+                                    Nonaktif
+                                </span>
+                                @endif
+                            </td>
+
                             <td class="px-6 py-4 text-right">
                                 <div class="flex justify-end gap-2">
+
+                                    {{-- Toggle Status --}}
+                                    <form action="{{ route('jadwal-periksa.status', $jadwalPeriksa->id) }}" method="POST" style="display: inline-block;">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit" class="btn btn-sm {{ $jadwalPeriksa->status === 'aktif' ? 'bg-slate-500 hover:bg-slate-600' : 'bg-emerald-600 hover:bg-emerald-700' }}
+                                                       text-white border-none rounded-lg px-4">
+                                            <i class="fas {{ $jadwalPeriksa->status === 'aktif' ? 'fa-toggle-off' : 'fa-toggle-on' }}"></i>
+                                            {{ $jadwalPeriksa->status === 'aktif' ? 'Nonaktifkan' : 'Aktifkan' }}
+                                        </button>
+                                    </form>
 
                                     {{-- Edit --}}
                                     <a href="{{ route('jadwal-periksa.edit', $jadwalPeriksa->id) }}" class="btn btn-sm bg-amber-500 hover:bg-amber-600 
@@ -88,7 +112,7 @@
                         </tr>
                         @empty
 <tr>
-    <td colspan="5" class="text-center py-14 text-slate-400">
+    <td colspan="6" class="text-center py-14 text-slate-400">
         <div class="flex flex-col items-center justify-center gap-2">
             <i class="fas fa-inbox text-3xl"></i>
             <span>Belum ada Jadwal Periksa</span>

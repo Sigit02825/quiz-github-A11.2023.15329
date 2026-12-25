@@ -41,7 +41,7 @@
                     </label>
 
                     <label class="input input-bordered flex items-center gap-3 rounded-[10px] border-slate-200 bg-slate-50">
-                        <i class="fas fa-envelope text-slate-400 text-[0.82rem]"></i>
+                        <i class="fas fa-envelope text-[#2d4499] text-[0.82rem]"></i>
 
                         <input type="email" name="email" value="{{ old('email') }}" placeholder="Masukkan email..."
                             class="grow bg-transparent text-slate-800 text-[0.88rem]" required>
@@ -60,12 +60,12 @@
                     </label>
 
                     <label class="input input-bordered flex items-center gap-3 rounded-[10px] border-slate-200 bg-slate-50">
-                        <i class="fas fa-lock text-slate-400 text-[0.82rem]"></i>
+                        <i class="fas fa-lock text-[#2d4499] text-[0.82rem]"></i>
 
                         <input type="password" name="password" id="password_login" placeholder="Masukkan password..."
                             class="grow bg-transparent text-slate-800 text-[0.88rem]" required>
 
-                        <i class="fas fa-eye text-slate-400 text-[0.82rem] cursor-pointer" id="toggle_login"
+                        <i class="fas fa-eye text-[#2d4499] text-[0.82rem] cursor-pointer" id="toggle_login"
                             onclick="togglePassword('password_login', 'toggle_login')"></i>
 
                     </label>

@@ -30,8 +30,11 @@
                         @foreach ($obats as $obat)
                             <option value="{{ $obat->id }}"
                                 data-nama="{{ $obat->nama_obat }}"
-                                data-harga="{{ $obat->harga }}">
-                                {{ $obat->nama_obat }} - Rp{{ number_format($obat->harga) }}
+                                data-harga="{{ $obat->harga }}"
+                                data-stok="{{ $obat->stok }}"
+                                @if($obat->stok < 1) disabled @endif>
+                                {{ $obat->nama_obat }} - Rp{{ number_format($obat->harga, 0, ',', '.') }}
+                                (Stok: {{ $obat->stok }}){{ $obat->stok < 1 ? ' - Stok Habis' : '' }}
                             </option>
                         @endforeach
                     </select>
@@ -47,15 +50,34 @@
 
                     <input type="hidden" name="biaya_periksa" id="biaya_periksa" value="0">
                     <input type="hidden" name="obat_json" id="obat_json">
+
+                    @error('obat_json')
+                    <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
+                    @enderror
+                    @error('biaya_periksa')
+                    <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
+                    @enderror
                 </div>
 
-                {{-- Total Harga --}}
+                {{-- Total Biaya --}}
                 <div class="form-control mb-5">
                     <label class="label pb-1">
-                        <span class="text-sm font-semibold text-gray-700">Total Harga</span>
+                        <span class="text-sm font-semibold text-gray-700">Total Biaya</span>
                     </label>
-                    <div class="input input-bordered w-full rounded-lg flex items-center bg-slate-50 text-slate-700 font-bold" id="total-harga">
-                        Rp 0
+
+                    <div class="w-full rounded-lg border-2 border-slate-200 bg-slate-50 p-4 text-sm text-slate-700 flex flex-col gap-2">
+                        <div class="flex items-center justify-between">
+                            <span>Biaya Periksa</span>
+                            <span class="font-semibold">Rp {{ number_format($biayaPeriksa, 0, ',', '.') }}</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span>Total Harga Obat</span>
+                            <span class="font-semibold" id="total-harga-obat">Rp 0</span>
+                        </div>
+                        <div class="border-t border-slate-200 pt-2 flex items-center justify-between font-bold text-slate-800">
+                            <span>Total Biaya</span>
+                            <span id="total-harga">Rp {{ number_format($biayaPeriksa, 0, ',', '.') }}</span>
+                        </div>
                     </div>
                 </div>
 
@@ -67,6 +89,9 @@
                     <textarea name="catatan" id="catatan" rows="4"
                         placeholder="Masukkan catatan..."
                         class="textarea textarea-bordered w-full border-2 px-4 py-2 rounded-lg resize-none">{{ old('catatan') }}</textarea>
+                    @error('catatan')
+                    <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 {{-- Buttons --}}
@@ -92,6 +117,8 @@
         const inputBiaya = document.getElementById('biaya_periksa');
         const inputObatJson = document.getElementById('obat_json');
         const totalHargaEl = document.getElementById('total-harga');
+        const totalHargaObatEl = document.getElementById('total-harga-obat');
+        const biayaPeriksa = {{ (int) $biayaPeriksa }};
 
         let daftarObat = [];
 
@@ -100,13 +127,23 @@
             const id = selectedOption.value;
             const nama = selectedOption.dataset.nama;
             const harga = parseInt(selectedOption.dataset.harga || 0);
+            const stok = parseInt(selectedOption.dataset.stok || 0);
 
             if (!id || daftarObat.some(o => o.id == id)) return;
+
+            if (stok < 1) {
+                selectObat.selectedIndex = 0;
+                return;
+            }
 
             daftarObat.push({ id, nama, harga });
             renderObat();
             selectObat.selectedIndex = 0;
         });
+
+        function formatRupiah(angka) {
+            return `Rp ${angka.toLocaleString('id-ID')}`;
+        }
 
         function renderObat() {
             listObat.innerHTML = '';
@@ -118,7 +155,7 @@
                 const item = document.createElement('li');
                 item.className = 'flex items-center justify-between px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-700';
                 item.innerHTML = `
-                    <span>${obat.nama} — <span class="font-semibold">Rp ${obat.harga.toLocaleString()}</span></span>
+                    <span>${obat.nama} — <span class="font-semibold">${formatRupiah(obat.harga)}</span></span>
                     <button type="button"
                         onclick="hapusObat(${index})"
                         class="btn btn-sm bg-red-500 hover:bg-red-600 text-white border-none rounded-lg px-3">
@@ -129,7 +166,8 @@
             });
 
             inputBiaya.value = total;
-            totalHargaEl.textContent = `Rp ${total.toLocaleString()}`;
+            totalHargaObatEl.textContent = formatRupiah(total);
+            totalHargaEl.textContent = formatRupiah(total + biayaPeriksa);
             inputObatJson.value = JSON.stringify(daftarObat.map(o => o.id));
         }
 
